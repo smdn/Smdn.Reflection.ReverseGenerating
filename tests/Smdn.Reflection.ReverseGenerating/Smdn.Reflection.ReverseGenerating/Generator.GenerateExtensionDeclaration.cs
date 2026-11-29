@@ -87,15 +87,16 @@ partial class GeneratorTests {
     );
   }
 
-  private static System.Collections.IEnumerable YieldTestCases_GenerateExtensionDeclaration()
+  private static IEnumerable<TestCaseData<ExtensionGroupingTypeDeclarationTestCaseAttribute, Type>>
+  YieldTestCaseData_GenerateExtensionDeclaration()
     => GetTestCaseTypes()
       .SelectMany(
         static t => t.GetCustomAttributes<ExtensionGroupingTypeDeclarationTestCaseAttribute>().Select(
-          a => new object[] { a, t }
+          a => TestCaseData.Create(a, t)
         )
       );
 
-  [TestCaseSource(nameof(YieldTestCases_GenerateExtensionDeclaration))]
+  [TestCaseSource(nameof(YieldTestCaseData_GenerateExtensionDeclaration))]
   public void GenerateExtensionDeclaration(
     ExtensionGroupingTypeDeclarationTestCaseAttribute attrTestCase,
     Type enclosingType
@@ -125,15 +126,16 @@ partial class GeneratorTests {
     );
   }
 
-  private static System.Collections.IEnumerable YieldTestCases_GenerateExtensionDeclaration_ReferencingNamespaces()
+  private static IEnumerable<TestCaseData<ExtensionGroupingTypeReferencingNamespacesTestCaseAttribute, Type>>
+  YieldTestCaseData_GenerateExtensionDeclaration_ReferencingNamespaces()
     => GetTestCaseTypes()
       .SelectMany(
-        t => t.GetCustomAttributes<ExtensionGroupingTypeReferencingNamespacesTestCaseAttribute>().Select(
-          a => new object[] { a, t }
+        static t => t.GetCustomAttributes<ExtensionGroupingTypeReferencingNamespacesTestCaseAttribute>().Select(
+          a => TestCaseData.Create(a, t)
         )
       );
 
-  [TestCaseSource(nameof(YieldTestCases_GenerateExtensionDeclaration_ReferencingNamespaces))]
+  [TestCaseSource(nameof(YieldTestCaseData_GenerateExtensionDeclaration_ReferencingNamespaces))]
   public void GenerateExtensionDeclaration_ReferencingNamespaces(
     ExtensionGroupingTypeReferencingNamespacesTestCaseAttribute attrTestCase,
     Type enclosingType

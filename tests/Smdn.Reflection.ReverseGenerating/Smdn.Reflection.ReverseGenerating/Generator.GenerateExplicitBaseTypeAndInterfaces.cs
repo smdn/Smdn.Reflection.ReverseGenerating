@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2020 smdn <smdn@smdn.jp>
 // SPDX-License-Identifier: MIT
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
@@ -19,15 +20,16 @@ partial class GeneratorTests {
   public void GenerateExplicitBaseTypeAndInterfaces_ArgumentTypeNull()
     => Assert.That(() => Generator.GenerateExplicitBaseTypeAndInterfaces(t: null!, null, options: new()), Throws.ArgumentNullException);
 
-  private static System.Collections.IEnumerable YieldTestCases_GenerateExplicitBaseTypeAndInterfaces()
+  private static IEnumerable<TestCaseData<ExplicitBaseTypeAndInterfacesTestCaseAttribute, Type>>
+  YieldTestCaseData_GenerateExplicitBaseTypeAndInterfaces()
     => GetTestCaseTypes()
       .SelectMany(
         t => t.GetCustomAttributes<ExplicitBaseTypeAndInterfacesTestCaseAttribute>().Select(
-          a => new object[] { a, t }
+          a => TestCaseData.Create(a, t)
         )
       );
 
-  [TestCaseSource(nameof(YieldTestCases_GenerateExplicitBaseTypeAndInterfaces))]
+  [TestCaseSource(nameof(YieldTestCaseData_GenerateExplicitBaseTypeAndInterfaces))]
   public void GenerateExplicitBaseTypeAndInterfaces(
     ExplicitBaseTypeAndInterfacesTestCaseAttribute attrTestCase,
     Type type

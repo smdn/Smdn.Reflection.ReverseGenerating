@@ -28,15 +28,16 @@ partial class GeneratorTests {
   public void GenerateTypeDeclarationWithExplicitBaseTypeAndInterfaces_ArgumentTypeIsConstructedGenericType(Type type)
     => Assert.That(() => Generator.GenerateTypeDeclarationWithExplicitBaseTypeAndInterfaces(t: type, null, options: new()), Throws.ArgumentException);
 
-  private static System.Collections.IEnumerable YieldTestCases_GenerateTypeDeclarationWithExplicitBaseTypeAndInterfaces()
+  private static IEnumerable<TestCaseData<TypeDeclarationWithExplicitBaseTypeAndInterfacesTestCaseAttribute, Type>>
+  YieldTestCaseData_GenerateTypeDeclarationWithExplicitBaseTypeAndInterfaces()
     => GetTestCaseTypes()
       .SelectMany(
         t => t.GetCustomAttributes<TypeDeclarationWithExplicitBaseTypeAndInterfacesTestCaseAttribute>().Select(
-          a => new object[] { a, t }
+          a => TestCaseData.Create(a, t)
         )
       );
 
-  [TestCaseSource(nameof(YieldTestCases_GenerateTypeDeclarationWithExplicitBaseTypeAndInterfaces))]
+  [TestCaseSource(nameof(YieldTestCaseData_GenerateTypeDeclarationWithExplicitBaseTypeAndInterfaces))]
   public void GenerateTypeDeclarationWithExplicitBaseTypeAndInterfaces(
     TypeDeclarationWithExplicitBaseTypeAndInterfacesTestCaseAttribute attrTestCase,
     Type type

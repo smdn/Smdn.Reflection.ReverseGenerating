@@ -23,17 +23,18 @@ partial class GeneratorTests {
   public void GenerateMemberDeclaration_ArgumentTypeNull()
     => Assert.That(() => Generator.GenerateMemberDeclaration(member: null!, null, options: new()), Throws.ArgumentNullException);
 
-  private static System.Collections.IEnumerable YieldTestCases_GenerateMemberDeclaration()
+  private static IEnumerable<TestCaseData<MemberDeclarationTestCaseAttribute, MemberInfo>>
+  YieldTestCaseData_GenerateMemberDeclaration()
     => GetTestCaseTypes()
       .SelectMany(static t => t.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
       .Where(static m => m is not Type) // except nested type
       .SelectMany(
         static m => m.GetCustomAttributes<MemberDeclarationTestCaseAttribute>().Select(
-          a => new object[] { a, m }
+          a => TestCaseData.Create(a, m)
         )
       );
 
-  [TestCaseSource(nameof(YieldTestCases_GenerateMemberDeclaration))]
+  [TestCaseSource(nameof(YieldTestCaseData_GenerateMemberDeclaration))]
   public void GenerateMemberDeclaration(
     MemberDeclarationTestCaseAttribute attrTestCase,
     MemberInfo member
@@ -52,16 +53,17 @@ partial class GeneratorTests {
     );
   }
 
-  private static System.Collections.IEnumerable YieldTestCases_GenerateMemberDeclaration_ReferencingNamespaces()
+  private static IEnumerable<TestCaseData<ReferencingNamespacesTestCaseAttribute, MemberInfo>>
+  YieldTestCaseData_GenerateMemberDeclaration_ReferencingNamespaces()
     => GetTestCaseTypes()
       .SelectMany(static t => t.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
       .SelectMany(
         m => m.GetCustomAttributes<ReferencingNamespacesTestCaseAttribute>().Select(
-          a => new object[] { a, m }
+          a => TestCaseData.Create(a, m)
         )
       );
 
-  [TestCaseSource(nameof(YieldTestCases_GenerateMemberDeclaration_ReferencingNamespaces))]
+  [TestCaseSource(nameof(YieldTestCaseData_GenerateMemberDeclaration_ReferencingNamespaces))]
   public void GenerateMemberDeclaration_ReferencingNamespaces(
     ReferencingNamespacesTestCaseAttribute attrTestCase,
     MemberInfo member

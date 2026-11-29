@@ -29,15 +29,16 @@ partial class GeneratorTests {
   public void GenerateTypeDeclaration_ArgumentTypeIsConstructedGenericType(Type type)
     => Assert.That(() => Generator.GenerateTypeDeclaration(t: type, null, options: new()), Throws.ArgumentException);
 
-  private static System.Collections.IEnumerable YieldTestCases_GenerateTypeDeclaration()
+  private static IEnumerable<TestCaseData<TypeDeclarationTestCaseAttribute, Type>>
+  YieldTestCaseData_GenerateTypeDeclaration()
     => GetTestCaseTypes()
       .SelectMany(
         static t => t.GetCustomAttributes<TypeDeclarationTestCaseAttribute>().Select(
-          a => new object[] { a, t }
+          a => TestCaseData.Create(a, t)
         )
       );
 
-  [TestCaseSource(nameof(YieldTestCases_GenerateTypeDeclaration))]
+  [TestCaseSource(nameof(YieldTestCaseData_GenerateTypeDeclaration))]
   public void GenerateTypeDeclaration(
     TypeDeclarationTestCaseAttribute attrTestCase,
     Type type
@@ -56,15 +57,16 @@ partial class GeneratorTests {
     );
   }
 
-  private static System.Collections.IEnumerable YieldTestCases_GenerateTypeDeclaration_ReferencingNamespaces()
+  private static IEnumerable<TestCaseData<ReferencingNamespacesTestCaseAttribute, Type>>
+  YieldTestCaseData_GenerateTypeDeclaration_ReferencingNamespaces()
     => GetTestCaseTypes()
       .SelectMany(
         t => t.GetCustomAttributes<ReferencingNamespacesTestCaseAttribute>().Select(
-          a => new object[] { a, t }
+          a => TestCaseData.Create(a, t)
         )
       );
 
-  [TestCaseSource(nameof(YieldTestCases_GenerateTypeDeclaration_ReferencingNamespaces))]
+  [TestCaseSource(nameof(YieldTestCaseData_GenerateTypeDeclaration_ReferencingNamespaces))]
   public void GenerateTypeDeclaration_ReferencingNamespaces(
     ReferencingNamespacesTestCaseAttribute attrTestCase,
     Type type

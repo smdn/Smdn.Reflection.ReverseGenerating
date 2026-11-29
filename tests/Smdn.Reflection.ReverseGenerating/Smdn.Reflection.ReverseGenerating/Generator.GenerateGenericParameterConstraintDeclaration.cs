@@ -36,20 +36,22 @@ partial class GeneratorTests {
   public void GenerateGenericParameterConstraintDeclaration_ArgumentGenericParameterIsGenericArgument(Type type)
     => Assert.That(() => Generator.GenerateGenericParameterConstraintDeclaration(genericParameter: type.GetGenericArguments()[0], null, options: new()), Throws.ArgumentException);
 
-  private static System.Collections.IEnumerable YieldTestCase_GenerateGenericParameterConstraintDeclaration_OfType()
+  private static IEnumerable<TestCaseData<GenericParameterConstraintTestCaseAttribute, Type>>
+  YieldTestCase_GenerateGenericParameterConstraintDeclaration_OfType()
     => GetTestCaseTypes()
       .SelectMany(
         static t => t.GetCustomAttributes<GenericParameterConstraintTestCaseAttribute>().Select(
-          a => new object[] { a, t }
+          a => TestCaseData.Create(a, t)
         )
       );
 
-  private static System.Collections.IEnumerable YieldTestCase_GenerateGenericParameterConstraintDeclaration_OfMethod()
+  private static IEnumerable<TestCaseData<GenericParameterConstraintTestCaseAttribute, MethodInfo>>
+  YieldTestCase_GenerateGenericParameterConstraintDeclaration_OfMethod()
     => GetTestCaseTypes()
       .SelectMany(static t => t.GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
       .SelectMany(
         static m => m.GetCustomAttributes<GenericParameterConstraintTestCaseAttribute>().Select(
-          a => new object[] { a, m }
+          a => TestCaseData.Create(a, m)
         )
       );
 

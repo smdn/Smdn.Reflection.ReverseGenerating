@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2020 smdn <smdn@smdn.jp>
 // SPDX-License-Identifier: MIT
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -20,7 +21,8 @@ partial class GeneratorTests {
   public void GenerateAttributeList_ArgumentAttributeProviderNull()
     => Assert.That(() => Generator.GenerateAttributeList(attributeProvider: null!, null, options: new()), Throws.ArgumentNullException);
 
-  private static System.Collections.IEnumerable YieldTestCases_GenerateAttributeList()
+  private static IEnumerable<TestCaseData<AttributeListTestCaseAttribute, MemberInfo>>
+  YieldTestCaseData_GenerateAttributeList()
     => GetTestCaseTypes()
       .SelectMany(t => t
         .GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
@@ -34,11 +36,11 @@ partial class GeneratorTests {
       )
       .SelectMany(
         m => m.GetCustomAttributes<AttributeListTestCaseAttribute>().Select(
-          a => new object[] { a, m }
+          a => TestCaseData.Create(a, m)
         )
       );
 
-  [TestCaseSource(nameof(YieldTestCases_GenerateAttributeList))]
+  [TestCaseSource(nameof(YieldTestCaseData_GenerateAttributeList))]
   public void GenerateAttributeList(
     AttributeListTestCaseAttribute attrTestCase,
     MemberInfo typeOrMember
@@ -59,7 +61,8 @@ partial class GeneratorTests {
     );
   }
 
-  private static System.Collections.IEnumerable YieldTestCases_GenerateAttributeList_OfParameterInfo()
+  private static IEnumerable<TestCaseData<AttributeListTestCaseAttribute, ParameterInfo>>
+  YieldTestCaseData_GenerateAttributeList_OfParameterInfo()
     => GetTestCaseTypes()
       .SelectMany(static t =>
         t.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
@@ -71,7 +74,7 @@ partial class GeneratorTests {
       .SelectMany(static p => {
         try {
           return p.GetCustomAttributes<AttributeListTestCaseAttribute>().Select(
-            a => new object[] { a, p }
+            a => TestCaseData.Create(a, p)
           );
         }
         catch (IndexOutOfRangeException) {
@@ -81,14 +84,14 @@ partial class GeneratorTests {
             RuntimeInformation.FrameworkDescription.StartsWith(".NET Framework ", StringComparison.OrdinalIgnoreCase)
           ) {
             if (p.CustomAttributes.Count() == 0)
-              return Enumerable.Empty<object[]>();
+              return Enumerable.Empty<TestCaseData<AttributeListTestCaseAttribute, ParameterInfo>>();
           }
 
           throw;
         }
       });
 
-  [TestCaseSource(nameof(YieldTestCases_GenerateAttributeList_OfParameterInfo))]
+  [TestCaseSource(nameof(YieldTestCaseData_GenerateAttributeList_OfParameterInfo))]
   public void GenerateAttributeList_OfParameterInfo(
     AttributeListTestCaseAttribute attrTestCase,
     ParameterInfo param
