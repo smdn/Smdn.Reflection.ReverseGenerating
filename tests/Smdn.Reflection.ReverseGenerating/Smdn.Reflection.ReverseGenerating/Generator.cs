@@ -19,6 +19,9 @@ public partial class GeneratorTests {
     =>
       new Assembly[] {
         Assembly.GetExecutingAssembly(),
+#if NET6_0_OR_GREATER
+        typeof(Smdn.Reflection.ReverseGenerating.GeneratorTestCases.NullabilityInfoTestCases).Assembly,
+#endif
 #if NET11_0_OR_GREATER
         typeof(Smdn.Reflection.ReverseGenerating.GeneratorTestCases.MemberDeclaration.Methods.RuntimeAsync.AsyncTaskMethods).Assembly,
 #endif

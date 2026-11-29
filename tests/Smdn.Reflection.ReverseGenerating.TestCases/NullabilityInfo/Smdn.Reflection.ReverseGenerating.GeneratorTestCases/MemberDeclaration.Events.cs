@@ -1,8 +1,5 @@
 // SPDX-FileCopyrightText: 2022 smdn <smdn@smdn.jp>
 // SPDX-License-Identifier: MIT
-#if SYSTEM_REFLECTION_NULLABILITYINFOCONTEXT
-
-#nullable enable annotations
 #pragma warning disable CS8618, CS0067
 
 using System;
@@ -78,4 +75,3 @@ public class NullabilityAnnotations {
     public event EventHandler<string?>? NullableRefTypeArgNullableEventHandler;
   }
 }
-#endif

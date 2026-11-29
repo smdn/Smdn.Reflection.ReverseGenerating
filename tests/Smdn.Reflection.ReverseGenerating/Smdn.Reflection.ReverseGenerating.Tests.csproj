@@ -15,6 +15,11 @@ SPDX-License-Identifier: MIT
       Include="$(MSBuildThisFileDirectory)..\Smdn.Reflection.ReverseGenerating.TestCases\Common\Smdn.Reflection.ReverseGenerating.TestCases.Common.csproj"
     />
     <ProjectReference
+      Include="$(MSBuildThisFileDirectory)..\Smdn.Reflection.ReverseGenerating.TestCases\NullabilityInfo\Smdn.Reflection.ReverseGenerating.TestCases.NullabilityInfo.csproj"
+      Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net6.0'))"
+    />
+
+    <ProjectReference
       Include="$(MSBuildThisFileDirectory)..\Smdn.Reflection.ReverseGenerating.TestCases\RuntimeAsync\Smdn.Reflection.ReverseGenerating.TestCases.RuntimeAsync.csproj"
       Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))"
     />

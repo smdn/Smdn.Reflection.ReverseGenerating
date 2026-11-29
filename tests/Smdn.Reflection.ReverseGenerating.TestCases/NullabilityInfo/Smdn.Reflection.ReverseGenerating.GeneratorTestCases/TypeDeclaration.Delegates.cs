@@ -1,9 +1,5 @@
 // SPDX-FileCopyrightText: 2022 smdn <smdn@smdn.jp>
 // SPDX-License-Identifier: MIT
-#if SYSTEM_REFLECTION_NULLABILITYINFOCONTEXT
-
-#nullable enable annotations
-
 using System;
 
 namespace Smdn.Reflection.ReverseGenerating.GeneratorTestCases.TypeDeclaration.Delegates;
@@ -63,4 +59,3 @@ public class NullabilityAnnotations {
     }
   }
 }
-#endif

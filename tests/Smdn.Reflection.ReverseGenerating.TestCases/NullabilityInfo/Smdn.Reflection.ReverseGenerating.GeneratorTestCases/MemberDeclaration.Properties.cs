@@ -1,9 +1,6 @@
 // SPDX-FileCopyrightText: 2022 smdn <smdn@smdn.jp>
 // SPDX-License-Identifier: MIT
-#if SYSTEM_REFLECTION_NULLABILITYINFOCONTEXT
-
-#nullable enable annotations
-#pragma warning disable CS8618, CS8597
+#pragma warning disable CS8618, CS8597, CA1822
 
 using System;
 using System.Collections.Generic;
@@ -204,4 +201,3 @@ public class NullabilityAnnotations {
     public string? NullableRefType => throw null;
   }
 }
-#endif
