@@ -75,3 +75,8 @@ updates:
         update-types:
           - "version-update:semver-minor"
           - "version-update:semver-patch"
+
+      # The following packages should be updated manually, so ignore them.
+      - dependency-name: "System.Reflection.MetadataLoadContext"
+      - dependency-name: "Microsoft.Build.Utilities.Core"
+        # No update-types; i.e., ignore any updates
