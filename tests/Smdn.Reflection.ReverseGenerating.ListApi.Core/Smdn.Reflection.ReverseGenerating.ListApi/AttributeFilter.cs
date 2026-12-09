@@ -17,35 +17,35 @@ partial class AttributeFilterTests {
   private static IEnumerable<Type> FindTypes(Func<Type, bool> predicate)
     => Assembly.GetExecutingAssembly().GetTypes().Where(predicate);
 
-  private static System.Collections.IEnumerable YieldTestCases_Types()
+  private static IEnumerable<TestCaseData<Type, TypeAttributeFilterTestCaseAttribute>> YieldTestCaseData_Types()
     => FindTypes(static t => t.Namespace is not null && t.Namespace.StartsWith(typeof(ClassToDetermineNamespace).Namespace!, StringComparison.Ordinal))
       .SelectMany(
         static type => type.GetCustomAttributes<TypeAttributeFilterTestCaseAttribute>().Select(
-          attr => new object[] { type, attr }
+          attr => TestCaseData.Create(type, attr)
         )
       );
 
-  private static System.Collections.IEnumerable YieldTestCases_Members()
+  private static IEnumerable<TestCaseData<MemberInfo, MemberAttributeFilterTestCaseAttribute>> YieldTestCaseData_Members()
     => FindTypes(static t => t.Namespace is not null && t.Namespace.StartsWith(typeof(ClassToDetermineNamespace).Namespace!, StringComparison.Ordinal))
       .SelectMany(static t => t.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
       .Where(static member => member is not Type) // except nested type
       .SelectMany(
         static member => member.GetCustomAttributes<MemberAttributeFilterTestCaseAttribute>().Select(
-          attr => new object[] { member, attr }
+          attr => TestCaseData.Create(member, attr)
         )
       );
 
-  private static System.Collections.IEnumerable YieldTestCases_Parameters()
+  private static IEnumerable<TestCaseData<ParameterInfo, MemberAttributeFilterTestCaseAttribute>> YieldTestCaseData_Parameters()
     => FindTypes(static t => t.Namespace is not null && t.Namespace.StartsWith(typeof(ClassToDetermineNamespace).Namespace!, StringComparison.Ordinal))
       .SelectMany(static t => t.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
       .SelectMany(static method => method.GetParameters().Prepend(method.ReturnParameter))
       .SelectMany(
         static para => para.GetCustomAttributes<MemberAttributeFilterTestCaseAttribute>().Select(
-          attr => new object[] { para, attr }
+          attr => TestCaseData.Create(para, attr)
         )
       );
 
-  private static System.Collections.IEnumerable YieldTestCases_GenericParameters()
+  private static IEnumerable<TestCaseData<Type, TypeAttributeFilterTestCaseAttribute>> YieldTestCaseData_GenericParameters()
   {
     var types = FindTypes(static t => t.Namespace is not null && t.Namespace.StartsWith(typeof(ClassToDetermineNamespace).Namespace!, StringComparison.Ordinal));
 
@@ -62,7 +62,7 @@ partial class AttributeFilterTests {
       .Concat(genericMethodParameters)
       .SelectMany(
         static genericParam => genericParam.GetCustomAttributes<TypeAttributeFilterTestCaseAttribute>().Select(
-          attr => new object[] { genericParam, attr }
+          attr => TestCaseData.Create(genericParam, attr)
         )
       );
   }
@@ -91,7 +91,7 @@ partial class AttributeFilterTests {
     }
   }
 
-  [TestCaseSource(nameof(YieldTestCases_Types))]
+  [TestCaseSource(nameof(YieldTestCaseData_Types))]
   public void AttributeFilter_Types(
     Type t,
     GeneratorTestCaseAttribute testCase
@@ -102,7 +102,7 @@ partial class AttributeFilterTests {
       testTarget: t.FullName!
     );
 
-  [TestCaseSource(nameof(YieldTestCases_Members))]
+  [TestCaseSource(nameof(YieldTestCaseData_Members))]
   public void AttributeFilter_Members(
     MemberInfo member,
     GeneratorTestCaseAttribute testCase
@@ -113,7 +113,7 @@ partial class AttributeFilterTests {
       testTarget: $"{member.DeclaringType!.FullName}.{member.Name}"
     );
 
-  [TestCaseSource(nameof(YieldTestCases_Parameters))]
+  [TestCaseSource(nameof(YieldTestCaseData_Parameters))]
   public void AttributeFilter_Parameters(
     ParameterInfo para,
     GeneratorTestCaseAttribute testCase
@@ -124,7 +124,7 @@ partial class AttributeFilterTests {
       testTarget: $"{para.Member.DeclaringType!.FullName}.{para.Member.Name} {para.Name}"
     );
 
-  [TestCaseSource(nameof(YieldTestCases_GenericParameters))]
+  [TestCaseSource(nameof(YieldTestCaseData_GenericParameters))]
   public void AttributeFilter_GenericParameters(
     Type genericParameter,
     GeneratorTestCaseAttribute testCase

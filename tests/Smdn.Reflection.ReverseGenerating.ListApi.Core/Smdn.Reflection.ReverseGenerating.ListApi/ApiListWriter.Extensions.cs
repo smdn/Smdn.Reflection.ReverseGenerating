@@ -14,10 +14,10 @@ using Smdn.IO;
 namespace Smdn.Reflection.ReverseGenerating.ListApi;
 
 partial class ApiListWriterTests {
-  private static System.Collections.IEnumerable YieldTestCases_WriteExportedTypes_Extensions_Reconstruct()
+  private static IEnumerable<TestCaseData<bool, string, string[], string>> YieldTestCaseData_WriteExportedTypes_Extensions_Reconstruct()
   {
     foreach (var loadIntoReflectionOnlyContext in new[] { true, false }) {
-      yield return new object[] {
+      yield return TestCaseData.Create(
         loadIntoReflectionOnlyContext,
         """
         using System;
@@ -129,9 +129,9 @@ partial class ApiListWriterTests {
           public void M() {}
         }
         """
-      };
+      );
 
-      yield return new object[] {
+      yield return TestCaseData.Create(
         loadIntoReflectionOnlyContext,
         """
         using System;
@@ -245,11 +245,11 @@ partial class ApiListWriterTests {
           }
         }
         """
-      };
+      );
     } // foreach
   }
 
-  [TestCaseSource(nameof(YieldTestCases_WriteExportedTypes_Extensions_Reconstruct))]
+  [TestCaseSource(nameof(YieldTestCaseData_WriteExportedTypes_Extensions_Reconstruct))]
   public void WriteExportedTypes_Extensions_Reconstruct(
     bool loadIntoReflectionOnlyContext,
     string sourceCode,

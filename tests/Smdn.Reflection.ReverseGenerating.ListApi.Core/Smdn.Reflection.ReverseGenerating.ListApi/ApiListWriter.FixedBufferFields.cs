@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 smdn <smdn@smdn.jp>
 // SPDX-License-Identifier: MIT
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 
@@ -53,10 +54,10 @@ partial class ApiListWriterTests {
     }
   }
 
-  private static System.Collections.IEnumerable YieldTestCases_WriteExportedTypes_FixedBufferFields_ExcludeFixedBufferFieldTypes()
+  private static IEnumerable<TestCaseData<string, string[], bool>> YieldTestCaseData_WriteExportedTypes_FixedBufferFields_ExcludeFixedBufferFieldTypes()
   {
     foreach (var excludeFixedBufferFieldTypes in new[] { true, false }) {
-      yield return new object[] {
+      yield return TestCaseData.Create(
         @"public unsafe struct S { public fixed int F[4]; }",
         new[] {
           "[CompilerGenerated]",
@@ -65,8 +66,9 @@ partial class ApiListWriterTests {
           "public int FixedElementField;"
         },
         excludeFixedBufferFieldTypes
-      };
-      yield return new object[] {
+      );
+
+      yield return TestCaseData.Create(
         @"public unsafe struct S { public fixed byte FixedBufferField[1]; }",
         new[] {
           "[CompilerGenerated]",
@@ -75,11 +77,11 @@ partial class ApiListWriterTests {
           "public byte FixedElementField;"
         },
         excludeFixedBufferFieldTypes
-      };
+      );
     }
   }
 
-  [TestCaseSource(nameof(YieldTestCases_WriteExportedTypes_FixedBufferFields_ExcludeFixedBufferFieldTypes))]
+  [TestCaseSource(nameof(YieldTestCaseData_WriteExportedTypes_FixedBufferFields_ExcludeFixedBufferFieldTypes))]
   public void WriteExportedTypes_FixedBufferFields_ExcludeFixedBufferFieldTypes(
     string sourceCode,
     string[] expectedDeclarationLines,

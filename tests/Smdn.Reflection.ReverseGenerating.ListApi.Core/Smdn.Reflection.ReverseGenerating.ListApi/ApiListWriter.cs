@@ -14,6 +14,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
+using Microsoft.VisualStudio.TestPlatform.ObjectModel;
 
 using NUnit.Framework;
 
@@ -168,9 +169,9 @@ public partial class ApiListWriterTests {
     return ret ?? string.Empty;
   }
 
-  private static System.Collections.IEnumerable YieldTestCases_WriteExportedTypes_ReferencingNamespaces()
+  private static IEnumerable<TestCaseData<string, string[], string[]>> YieldTestCaseData_WriteExportedTypes_ReferencingNamespaces()
   {
-    yield return new object[] {
+    yield return TestCaseData.Create(
       @"public static class C {
   public static void M(int p) { }
   public static void M(System.Guid p) { }
@@ -183,18 +184,17 @@ public partial class ApiListWriterTests {
         typeof(Stream).Assembly.GetName().Name + ".dll",
       },
       new[] { "using System;", "using System.Collections.Generic;", "using System.IO;" }
-    };
+    );
 
-    yield return new object[] {
+    yield return TestCaseData.Create(
       @"public static class C {
   public static void M(int p) { }
 }",
       new string[0],
       new string[0]
-    };
+    );
 
-
-    yield return new object[] {
+    yield return TestCaseData.Create(
       @"
 namespace MyNamespace {
   public class C {
@@ -216,10 +216,10 @@ namespace Microsoft {
 ",
       new string[0],
       new[] { "using System;", "using Microsoft;", "using MyNamespace;" }
-    };
+    );
   }
 
-  [TestCaseSource(nameof(YieldTestCases_WriteExportedTypes_ReferencingNamespaces))]
+  [TestCaseSource(nameof(YieldTestCaseData_WriteExportedTypes_ReferencingNamespaces))]
   public void WriteExportedTypes_ReferencingNamespaces(
     string sourceCode,
     string[] referenceAssemblyFileNames,
@@ -241,9 +241,9 @@ namespace Microsoft {
     Assert.That(expectedUsingDirectives, Is.EqualTo(usingDirectives).AsCollection);
   }
 
-  private static System.Collections.IEnumerable YieldTestCases_WriteExportedTypes_ReferencingNamespaces_NewLine()
+  private static IEnumerable<TestCaseData<string, string[], string>> YieldTestCaseData_WriteExportedTypes_ReferencingNamespaces_NewLine()
   {
-    yield return new object[] {
+    yield return TestCaseData.Create(
       @"public static class C {
   public static void M(int p) {}
   public static void M(System.Guid p) {}
@@ -258,9 +258,9 @@ public static class C {
   public static void M(Guid p) {}
   public static void M(int p) {}
 }"
-    };
+    );
 
-    yield return new object[] {
+    yield return TestCaseData.Create(
       @"public static class C {
   public static void M(int p) {}
 }",
@@ -269,10 +269,10 @@ public static class C {
 public static class C {
   public static void M(int p) {}
 }"
-    };
+    );
   }
 
-  [TestCaseSource(nameof(YieldTestCases_WriteExportedTypes_ReferencingNamespaces_NewLine))]
+  [TestCaseSource(nameof(YieldTestCaseData_WriteExportedTypes_ReferencingNamespaces_NewLine))]
   public void WriteExportedTypes_ReferencingNamespaces_NewLine(
     string sourceCode,
     string[] referenceAssemblyFileNames,
@@ -297,7 +297,8 @@ public static class C {
   }
 
 #if SYSTEM_REFLECTION_NULLABILITYINFOCONTEXT
-  private static System.Collections.IEnumerable YieldTestCases_WriteExportedTypes_NullableAnnotationDirective()
+  private static IEnumerable<TestCaseData<(string, string[]), bool, NullabilityInfoContext, NullabilityInfoContext, string>>
+  YieldTestCaseData_WriteExportedTypes_NullableAnnotationDirective()
   {
     foreach (var (contextForType, contextForMember) in new[] {
       (new NullabilityInfoContext(), new NullabilityInfoContext()),
@@ -310,12 +311,14 @@ public static class C {
       var directiveOnType = contextForType is not null && contextForMember is null;
       var directiveOnMember = contextForType is null && contextForMember is not null;
 
-      yield return new object[] {
-        @"#nullable enable
+      yield return TestCaseData.Create(
+        (
+          @"#nullable enable
 public static class C {
   public static void M(string? p) {}
 }",
-        new string[0],
+          new string[0]
+        ),
         true,
         contextForType!,
         contextForMember!,
@@ -323,7 +326,7 @@ public static class C {
 {(directiveOnType ? "#nullable enable annotations\n" : string.Empty)}public static class C {{{(directiveOnType ? "\n#nullable restore annotations" : string.Empty)}
 {(directiveOnMember ? "#nullable enable annotations\n" : string.Empty)}  public static void M(string{(contextForMember is null ? "" : "?")} p) {{}}{(directiveOnMember ? "\n#nullable restore annotations" : string.Empty)}
 }}"
-      };
+      );
     }
 
     foreach (var (contextForType, contextForMember) in new[] {
@@ -337,18 +340,20 @@ public static class C {
       var directiveOnType = contextForType is not null && contextForMember is null;
       var directiveOnMember = contextForType is null && contextForMember is not null;
 
-      yield return new object[] {
-        @"#nullable enable
+      yield return TestCaseData.Create(
+        (
+          @"#nullable enable
 public delegate void D(string? p);
 ",
-        new string[0],
+          new string[0]
+        ),
         true,
         contextForType!,
         contextForMember!,
         $@"{(directiveEnableOnAssembly ? "#nullable enable annotations\n" : string.Empty)}{(directiveDisableOnAssembly ? "#nullable disable annotations\n" : string.Empty)}
 {(directiveOnType ? "#nullable enable annotations\n" : string.Empty)}public delegate void D(string{(contextForType is null ? "" : "?")} p);{(directiveOnType ? "\n#nullable restore annotations" : string.Empty)}
 "
-      };
+      );
     }
 
     foreach (var (contextForType, contextForMember) in new[] {
@@ -357,12 +362,14 @@ public delegate void D(string? p);
       (new NullabilityInfoContext(), default(NullabilityInfoContext)),
       (default(NullabilityInfoContext), default(NullabilityInfoContext))
     }) {
-      yield return new object[] {
-        @"#nullable enable
+      yield return TestCaseData.Create(
+        (
+          @"#nullable enable
 public static class C {
   public static void M(string? p) {}
 }",
-        new string[0],
+          new string[0]
+        ),
         false,
         contextForType!,
         contextForMember!,
@@ -370,14 +377,13 @@ public static class C {
 public static class C {{
   public static void M(string{(contextForMember is null ? "" : "?")} p) {{}}
 }}"
-      };
+      );
     }
   }
 
-  [TestCaseSource(nameof(YieldTestCases_WriteExportedTypes_NullableAnnotationDirective))]
+  [TestCaseSource(nameof(YieldTestCaseData_WriteExportedTypes_NullableAnnotationDirective))]
   public void WriteExportedTypes_NullableAnnotationDirective(
-    string sourceCode,
-    string[] referenceAssemblyFileNames,
+    (string SourceCode, string[] ReferenceAssemblyFileNames) input,
     bool writeNullableAnnotationDirective,
     NullabilityInfoContext typeDeclarationNullabilityInfoContext,
     NullabilityInfoContext memberDeclarationNullabilityInfoContext,
@@ -399,16 +405,17 @@ public static class C {{
     var output =
       string.Join(
         "\n",
-        new StringReader(WriteApiListFromSourceCode(sourceCode, options)).ReadAllLines()
+        new StringReader(WriteApiListFromSourceCode(input.SourceCode, options)).ReadAllLines()
       );
 
     Assert.That(output.TrimEnd(), Is.EqualTo(expectedOutput.Replace("\r\n", "\n").Replace("\r", "\n").TrimEnd()));
   }
 #endif // SYSTEM_REFLECTION_NULLABILITYINFOCONTEXT
 
-  private static System.Collections.IEnumerable YieldTestCases_WriteHeader_WriteAssemblyInfo()
+  private static IEnumerable<TestCaseData<string, string, string[]?, bool, string>>
+  YieldTestCaseData_WriteHeader_WriteAssemblyInfo()
   {
-    yield return new object[] {
+    yield return TestCaseData.Create(
       @"
 [assembly: System.Reflection.AssemblyProductAttribute(""Product"")]
 [assembly: System.Reflection.AssemblyVersionAttribute(""1.2.3.4"")]
@@ -419,10 +426,10 @@ public static class C {{
 [assembly: System.Reflection.AssemblyMetadataAttribute(""RepositoryBranch"", ""main"")]
 ",
       "TestCase1Assembly",
-      new[] {
+      (string[]?)[
         typeof(AssemblyInformationalVersionAttribute).Assembly.GetName().Name + ".dll",
         typeof(System.Runtime.Versioning.TargetFrameworkAttribute).Assembly.GetName().Name + ".dll",
-      },
+      ],
       true,
       @"//  (Product)
 //   Name: TestCase1Assembly
@@ -432,12 +439,12 @@ public static class C {{
 //   Configuration: Configuration
 //   Metadata: RepositoryUrl=https://example.com/nonexistent.git
 //   Metadata: RepositoryBranch=main"
-    };
+    );
 
-    yield return new object[] {
+    yield return TestCaseData.Create(
       @"// empty assembly",
       "TestCase2Assembly",
-      null!,
+      (string[]?)null,
       true,
       "//  ()\n" +
       "//   Name: TestCase2Assembly\n" +
@@ -445,22 +452,22 @@ public static class C {{
       "//   InformationalVersion: \n" +
       "//   TargetFramework: \n" +
       "//   Configuration: \n"
-    };
+    );
 
-    yield return new object[] {
+    yield return TestCaseData.Create(
       @"// empty assembly",
       "TestCase3Assembly",
-      null!,
+      (string[]?)null,
       false,
       string.Empty
-    };
+    );
   }
 
-  [TestCaseSource(nameof(YieldTestCases_WriteHeader_WriteAssemblyInfo))]
+  [TestCaseSource(nameof(YieldTestCaseData_WriteHeader_WriteAssemblyInfo))]
   public void WriteHeader_WriteAssemblyInfo(
     string sourceCode,
     string assemblyName,
-    string[] referenceAssemblyFileNames,
+    string[]? referenceAssemblyFileNames,
     bool writeAssemblyInfo,
     string expectedOutput
   )
@@ -485,12 +492,13 @@ public static class C {{
     );
   }
 
-  private static System.Collections.IEnumerable YieldTestCases_WriteHeader_WriteEmbeddedResources()
+  private static IEnumerable<TestCaseData<bool, IEnumerable<ResourceDescription>, string>>
+  YieldTestCaseData_WriteHeader_WriteEmbeddedResources()
   {
     foreach (var writeEmbeddedResources in new[] { true, false }) {
-      yield return new object[] {
+      yield return TestCaseData.Create<bool, IEnumerable<ResourceDescription>, string>(
         writeEmbeddedResources,
-        new[] {
+        [
           new ResourceDescription(
             resourceName: "resource-1.txt",
             dataProvider: static () => new MemoryStream(new byte[] { 0, 1, 2, 3 }),
@@ -506,17 +514,17 @@ public static class C {{
             dataProvider: static () => new MemoryStream(new byte[1024]),
             isPublic: true
           ),
-        },
+        ],
         @"//   Embedded resources:
 //     resource-1.txt (4 bytes, Embedded, ContainedInManifestFile)
 //     resource-2.txt (0 bytes, Embedded, ContainedInManifestFile)
 //     resource-3.txt (1,024 bytes, Embedded, ContainedInManifestFile)
 "
-      };
+      );
     }
   }
 
-  [TestCaseSource(nameof(YieldTestCases_WriteHeader_WriteEmbeddedResources))]
+  [TestCaseSource(nameof(YieldTestCaseData_WriteHeader_WriteEmbeddedResources))]
   public void WriteHeader_WriteEmbeddedResources(
     bool writeEmbeddedResources,
     IEnumerable<ResourceDescription> manifestResources,
@@ -576,13 +584,13 @@ public static class C {{
     );
   }
 
-  private static System.Collections.IEnumerable YieldTestCases_WriteHeader_WriteReferencedAssemblies()
+  private static IEnumerable<TestCaseData<(string, string), bool, bool, string[]>> YieldTestCaseData_WriteHeader_WriteReferencedAssemblies()
   {
     static IEnumerable<(
       string AssemblyName,
       string TargetFrameworkMoniker,
       string[] ExpectedReferencedAssemblies
-    )> YieldTestCases()
+    )> YieldTestCaseData()
     {
 #if NETCOREAPP3_0_OR_GREATER || NET5_0_OR_GREATER
       yield return (
@@ -656,14 +664,13 @@ public static class C {{
 
     foreach (var loadIntoReflectionOnlyContext in new[] { true, false }) {
       foreach (var writeReferencedAssemblies in new[] { true, false }) {
-        foreach (var (assemblyName, targetFrameworkMoniker, expectedReferencedAssemblies) in YieldTestCases()) {
-          yield return new object[] {
-            assemblyName,
-            targetFrameworkMoniker,
+        foreach (var (assemblyName, targetFrameworkMoniker, expectedReferencedAssemblies) in YieldTestCaseData()) {
+          yield return TestCaseData.Create(
+            (assemblyName, targetFrameworkMoniker),
             writeReferencedAssemblies,
             loadIntoReflectionOnlyContext,
             expectedReferencedAssemblies
-          };
+          );
         }
       }
     }
@@ -673,17 +680,16 @@ public static class C {{
   // The type of the assembly generated by CSharpCompilation.Emit and loaded by AssemblyLoader, will be System.Reflection.TypeLoading.Ecma.EcmaAssembly.
   // And Assembly.TryGetRawMetadata returns false if the type of input assembly is System.Reflection.TypeLoading.Ecma.EcmaAssembly.
   // Therefore, the referenced assemblies cannot be read from the assembly generated and loaded with WriteApiListFromSourceCode.
-  [TestCaseSource(nameof(YieldTestCases_WriteHeader_WriteReferencedAssemblies))]
+  [TestCaseSource(nameof(YieldTestCaseData_WriteHeader_WriteReferencedAssemblies))]
   public void WriteReferencedAssemblies(
-    string assemblyFileName,
-    string targetFrameworkMoniker,
+    (string FileName, string TargetFrameworkMoniker) assembly,
     bool writeReferencedAssemblies,
     bool loadIntoReflectionOnlyContext,
     string[] expectedReferencedAssemblies
   )
   {
     var assemblyFile = new FileInfo(
-      TestAssemblyInfo.TestAssemblyPaths.First(f => f.Contains(targetFrameworkMoniker) && f.Contains(assemblyFileName))
+      TestAssemblyInfo.TestAssemblyPaths.First(f => f.Contains(assembly.TargetFrameworkMoniker) && f.Contains(assembly.FileName))
     );
 
     var options = new ApiListWriterOptions();
